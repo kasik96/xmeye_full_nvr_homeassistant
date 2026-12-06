@@ -52,12 +52,12 @@ run on the sub stream.
 (0.1–0.5 s), but every later one, also on a connection of its own, waits for the camera's next key frame
 (up to 6 s with a 71-frame GOP). Starting a DVRIP live session (1413 `OPMonitor` `Claim` on a second
 connection, 1410 `Start`) makes the camera send a key frame to all viewers within 0.14–0.4 s. So the panel
-calls `xmeye/keyframe {entry_id, channel, sub}` when WebRTC is connected without a picture;
+calls `xmeye_full_nvr/keyframe {entry_id, channel, sub}` when WebRTC is connected without a picture;
 `DVRIPClient.request_keyframe` starts such a session and stops it at the first key frame. Some cameras
 (Tapo C310) ignore it and keep their 2 s.
 The panel keeps the grid's sub streams connected (`subStream`) and shows the sub stream in the player until
 the main stream has a picture; away from the local network only what is on screen stays connected. Live
-never waits for `xmeye/day`. Nothing in `alarm.py` may parse the whole event history per request: it runs
+never waits for `xmeye_full_nvr/day`. Nothing in `alarm.py` may parse the whole event history per request: it runs
 in the event loop, and once froze Home Assistant for 10 s and more on every panel refresh.
 
 ## Playback pipeline (`playback.py`)
@@ -71,18 +71,18 @@ in the event loop, and once froze Home Assistant for 10 s and more on every pane
    ffmpeg's second input over a loopback TCP connection (`tcp://127.0.0.1:<port>`; Windows has no inherited
    pipe fds), and gaps are padded with silence up to the video clock. Raw H.264 on a pipe has no
    timestamps. ffmpeg then stops reading the other input, and the pipeline stalls.
-4. ffmpeg → HLS (fMP4, 4 s segments, EVENT playlist) in a temp dir. `/api/xmeye/hls/<token>/…` serves it
+4. ffmpeg → HLS (fMP4, 4 s segments, EVENT playlist) in a temp dir. `/api/xmeye_full_nvr/hls/<token>/…` serves it
    without HA auth: the random token is the authorization, like HA's own stream URLs. The playlist is
    returned once two segments exist, with `#EXT-X-START:TIME-OFFSET=0` so players start at the beginning.
 
 ## HomeKit (`homekit.py`)
 
-A second go2rtc (`shutil.which("go2rtc")`) runs with `.storage/xmeye_homekit_go2rtc.yaml`: modules `api`, `homekit`,
+A second go2rtc (`shutil.which("go2rtc")`) runs with `.storage/xmeye_full_nvr_homekit_go2rtc.yaml`: modules `api`, `homekit`,
 `rtsp`, `srtp`. `api.listen` is `:51830` with `allow_paths` limited to the HAP endpoints, the RTSP server is off,
 SRTP is on `:51831` (HA's go2rtc has 8443). Streams are `hk_<serial>_<ch>` reading the NVR's RTSP. The URLs carry the NVR's password: they are passed as environment variables
 (`${XMEYE_HK_…}` in the config, go2rtc replaces them and hides them in its log) and stored nowhere. go2rtc writes
 the pairings back into that file; the integration keeps them when it rewrites it. Per-camera on/off and PIN live in
-`.storage/xmeye.homekit`. go2rtc's mDNS only answers queries (no announcements).
+`.storage/xmeye_full_nvr.homekit`. go2rtc's mDNS only answers queries (no announcements).
 
 Each HomeKit stream has `[NVR RTSP, ffmpeg:<name>#video=h264#width=1920#raw=-g 24, ffmpeg:<name>#audio=opus]`:
 go2rtc takes the first source whose codecs HomeKit accepts, so H.264 is passed through and H.265 is transcoded on
@@ -101,27 +101,27 @@ downloaded and checked against SHA-256 (amd64, arm64, arm).
 
 | WebSocket | Returns |
 |---|---|
-| `xmeye/cameras` | cameras with `entry_id`, `channel`, `name`, `entity_id`, `sub_entity_id` |
-| `xmeye/day {entry_id, channel, date?}` | `recordings`, `events` (merged motion), `days` with footage |
-| `xmeye/events {hours, limit}` | recent events of all cameras |
-| `xmeye/play {entry_id, channel, time, speed, hevc}` (`hevc`: the browser decodes H.265, so no transcoding) | HLS `url`, `begin`, `end`, `file_begin`, `speed` the server applied (1 or ≥ 4) |
-| `xmeye/download {entry_id, channel, begin, end}` (at most 24 h) | one-time `url` of an MP4, file `name`, the `begin` / `end` it covers; `null` if nothing was recorded |
-| `xmeye/nvr {entry_id}` (admin) | system, storage, work state, record and motion config, titles |
-| `xmeye/settings_set {entry_id, channel, record?, motion_enabled?, motion_level?}` (admin) | writes to the NVR |
-| `xmeye/homekit`, `xmeye/homekit_set {key, enabled?, reset?}` (admin) | HomeKit status / switch / unpair |
-| `xmeye/probe {entry_id, channel, time, seconds}` (admin) | diagnostics: real frame rate and download speed |
+| `xmeye_full_nvr/cameras` | cameras with `entry_id`, `channel`, `name`, `entity_id`, `sub_entity_id` |
+| `xmeye_full_nvr/day {entry_id, channel, date?}` | `recordings`, `events` (merged motion), `days` with footage |
+| `xmeye_full_nvr/events {hours, limit}` | recent events of all cameras |
+| `xmeye_full_nvr/play {entry_id, channel, time, speed, hevc}` (`hevc`: the browser decodes H.265, so no transcoding) | HLS `url`, `begin`, `end`, `file_begin`, `speed` the server applied (1 or ≥ 4) |
+| `xmeye_full_nvr/download {entry_id, channel, begin, end}` (at most 24 h) | one-time `url` of an MP4, file `name`, the `begin` / `end` it covers; `null` if nothing was recorded |
+| `xmeye_full_nvr/nvr {entry_id}` (admin) | system, storage, work state, record and motion config, titles |
+| `xmeye_full_nvr/settings_set {entry_id, channel, record?, motion_enabled?, motion_level?}` (admin) | writes to the NVR |
+| `xmeye_full_nvr/homekit`, `xmeye_full_nvr/homekit_set {key, enabled?, reset?}` (admin) | HomeKit status / switch / unpair |
+| `xmeye_full_nvr/probe {entry_id, channel, time, seconds}` (admin) | diagnostics: real frame rate and download speed |
 
-`GET /api/xmeye/thumb/<entry_id>/<channel>/<YYYYmmddHHMMSS>.jpg` (HA auth) returns an event thumbnail.
+`GET /api/xmeye_full_nvr/thumb/<entry_id>/<channel>/<YYYYmmddHHMMSS>.jpg` (HA auth) returns an event thumbnail.
 
 Downloads (`ExportSession` in `playback.py`): the same pipeline as playback, run over every file in the
 range one after the other, stopped at the first key frame at or after `end` (by the I-frames' NVR time
 stamps). ffmpeg copies the video (H.265 stays H.265, tagged `hvc1`), makes AAC from the audio and writes a
-fragmented MP4 to stdout, which `GET /api/xmeye/download/<token>/<name>` streams as an attachment. The
-token from `xmeye/download` is the authorization (a plain link carries no HA token), works once and
+fragmented MP4 to stdout, which `GET /api/xmeye_full_nvr/download/<token>/<name>` streams as an attachment. The
+token from `xmeye_full_nvr/download` is the authorization (a plain link carries no HA token), works once and
 for 5 minutes. Two downloads run at a time, more wait. If the NVR breaks off, the response is left
 unfinished so the browser reports a failed download.
 
-The panel (`frontend/xmeye-panel.js`) is a plain web component without a build step. Live video uses HA's
+The panel (`frontend/xmeye-full-nvr-panel.js`) is a plain web component without a build step. Live video uses HA's
 `camera/webrtc/*` WebSocket API, falling back to `camera/stream` HLS. Recordings play through hls.js
 (native HLS on Safari).
 
@@ -142,8 +142,8 @@ session. The HA side is `__init__.py`, `api.py` (registers `commands.COMMANDS` o
 `camera.py`, `binary_sensor.py`, `config_flow.py` and `panel.py`.
 
 The app (`standalone/xmeye_app`) loads those modules as the package `xmeye_core`: from a checkout
-straight from `custom_components/xmeye` without running its `__init__.py` (`core.py`), in the built app
-from a copy `build.py` makes. It serves the same `xmeye-panel.js` with a stand-in for HA's `hass`
+straight from `custom_components/xmeye_full_nvr` without running its `__init__.py` (`core.py`), in the built app
+from a copy `build.py` makes. It serves the same `xmeye-full-nvr-panel.js` with a stand-in for HA's `hass`
 object (`web/main.js`, `web/connection.js`): its WebSocket speaks HA's `{id, type}` / `result` / `event`
 messages, runs the shared commands, and relays `camera/webrtc/*` to its own go2rtc's WebSocket API
 (`live.py`: API and RTSP on localhost, WebRTC on `:18556`; the NVR's RTSP URLs are passed
@@ -167,9 +167,9 @@ Builds: `python standalone/build.py` (PyInstaller; a one-file `.exe` on Windows,
 macOS, a one-file binary on Linux). The `Standalone app` workflow builds all four on every push, starts
 each one for a smoke test, and attaches them to a published release.
 
-## NVR settings (`nvrconfig.py`, `frontend/xmeye-settings.js`)
+## NVR settings (`nvrconfig.py`, `frontend/xmeye-full-nvr-settings.js`)
 
-`xmeye/config` reads config names (1042), `xmeye/config_set` writes one (1040) if it matches `WRITABLE`.
+`xmeye_full_nvr/config` reads config names (1042), `xmeye_full_nvr/config_set` writes one (1040) if it matches `WRITABLE`.
 Values pass through `hide_secrets` (any string under a key ending in `pass`/`password`/`key` becomes
 `SECRET`) and back through `keep_secrets`, so stored passwords never leave the server. Per-channel configs
 use `Name.[i]`. Other messages: 1046 `ChannelTitle` (set), 1452 `OPTimeQuery`, 1450 `OPTimeSetting` /

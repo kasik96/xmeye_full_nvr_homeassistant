@@ -47,14 +47,25 @@ def _now():
     return dt_util.now().replace(tzinfo=None)
 
 
+def _move_old_homekit_files(storage: Path) -> None:
+    """Before 0.9 the domain was `xmeye`: keep the HomeKit pairings."""
+    for old, new in (
+        ("xmeye.homekit", f"{DOMAIN}.homekit"),
+        ("xmeye_homekit_go2rtc.yaml", f"{DOMAIN}_homekit_go2rtc.yaml"),
+    ):
+        if (storage / old).is_file() and not (storage / new).exists():
+            (storage / old).rename(storage / new)
+
+
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     ffmpeg = get_ffmpeg_manager(hass).binary
+    await hass.async_add_executor_job(_move_old_homekit_files, Path(hass.config.path(".storage")))
     manager = PlaybackManager(ffmpeg)
     await manager.async_setup()
     homekit = HomeKitManager(
         ffmpeg,
-        Store(hass, 1, "xmeye.homekit"),
-        Path(hass.config.path(".storage", "xmeye_homekit_go2rtc.yaml")),
+        Store(hass, 1, f"{DOMAIN}.homekit"),
+        Path(hass.config.path(".storage", f"{DOMAIN}_homekit_go2rtc.yaml")),
         Path(hass.config.path(".storage")),
         async_get_clientsession(hass),
     )
@@ -130,7 +141,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: XMeyeConfigEntry) -> boo
         await homekit.register(entry.entry_id, data.serial, ch, name, *sources)
     await homekit.apply()
 
-    data.alarms = AlarmListener(client, Store(hass, 1, f"xmeye.events.{entry.entry_id}"))
+    data.alarms = AlarmListener(client, Store(hass, 1, f"{DOMAIN}.events.{entry.entry_id}"))
     await data.alarms.async_start()
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

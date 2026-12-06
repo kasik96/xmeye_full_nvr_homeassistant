@@ -1,4 +1,4 @@
 """XMeye Full NVR as a standalone app: the integration's panel without Home Assistant."""
 
-__version__ = "0.8.2"
+__version__ = "0.9.0"
 APP_NAME = "XMeye Full NVR"

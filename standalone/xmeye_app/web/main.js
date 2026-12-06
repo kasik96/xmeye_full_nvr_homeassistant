@@ -5,7 +5,7 @@ const conn = new Connection();
 const status = await conn.sendMessagePromise({ type: "app/status" });
 let cameras = [];
 try {
-  cameras = (await conn.sendMessagePromise({ type: "xmeye/cameras" })).cameras;
+  cameras = (await conn.sendMessagePromise({ type: "xmeye_full_nvr/cameras" })).cameras;
 } catch (err) { /* not connected yet */ }
 
 const states = {};
@@ -16,8 +16,8 @@ for (const cam of cameras) {
 }
 
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-await import("/panel/xmeye-panel.js");
-const panel = document.createElement("xmeye-panel");
+await import("/panel/xmeye-full-nvr-panel.js");
+const panel = document.createElement("xmeye-full-nvr-panel");
 const problem = status.error || (status.connected ? "" : status.status);
 panel.panel = {
   config: {

@@ -1,5 +1,5 @@
 {
-  "domain": "xmeye",
+  "domain": "xmeye_full_nvr",
   "name": "XMeye Full NVR",
   "codeowners": [
     "@kasik96"
@@ -15,8 +15,8 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/kasik96/xmeye_full_nvr_homeassistant/issues",
   "loggers": [
-    "custom_components.xmeye"
+    "custom_components.xmeye_full_nvr"
   ],
   "requirements": [],
-  "version": "0.8.2"
+  "version": "0.9.0"
 }

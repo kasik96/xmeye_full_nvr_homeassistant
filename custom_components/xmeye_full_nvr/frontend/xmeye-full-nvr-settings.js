@@ -1,5 +1,5 @@
 // NVR settings: the NVR's own configuration, section by section, so the XMeye /
-// VMS apps are not needed. Loaded by xmeye-panel.js when Settings opens.
+// VMS apps are not needed. Loaded by xmeye-full-nvr-panel.js when Settings opens.
 // Stored passwords arrive as SECRET; sending SECRET back keeps them.
 
 const SECRET = "\u2022".repeat(8);
@@ -203,7 +203,7 @@ export class NvrSettings {
   }
 
   call(type, extra = {}) {
-    return this.conn.sendMessagePromise({ type: `xmeye/${type}`, entry_id: this.entry, ...extra });
+    return this.conn.sendMessagePromise({ type: `xmeye_full_nvr/${type}`, entry_id: this.entry, ...extra });
   }
 
   config(...names) {

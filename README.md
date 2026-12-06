@@ -4,7 +4,7 @@
 [![Validate](https://github.com/kasik96/xmeye_full_nvr_homeassistant/actions/workflows/validate.yml/badge.svg)](https://github.com/kasik96/xmeye_full_nvr_homeassistant/actions/workflows/validate.yml)
 [![Buy me a beer](https://img.shields.io/badge/Buy%20me%20a%20beer-FF813F?logo=buymeacoffee&logoColor=white)](https://www.buymeacoffee.com/kasik96)
 
-<img src="custom_components/xmeye/brand/icon.png" width="96" align="right" alt="">
+<img src="custom_components/xmeye_full_nvr/brand/icon.png" width="96" align="right" alt="">
 
 One integration for a Xiongmai / XMeye NVR:
 
@@ -88,10 +88,16 @@ The panel works on phones too. The event list moves below the player.
 
 1. **HACS:** search for *XMeye Full NVR* and download it. Until it is in the HACS default list,
    add this repository as a custom repository (category *Integration*) first.
-   **Manually:** copy `custom_components/xmeye` to `<config>/custom_components/`.
+   **Manually:** copy `custom_components/xmeye_full_nvr` to `<config>/custom_components/`.
 2. Restart Home Assistant, then **Settings → Devices & services → Add integration → XMeye NVR**.
 3. Enter the NVR's host, the DVRIP port (34567), the RTSP port (554), user and password.
    The password is stored only in the config entry.
+
+**Upgrading from 0.8 or older:** 0.9 renamed the integration's domain from `xmeye` to
+`xmeye_full_nvr`, so it can be installed next to the other XMeye integration in HACS. Remove the
+NVR in **Settings → Devices & services**, delete the old `<config>/custom_components/xmeye`
+folder, restart, and add the NVR again. Removing it first gives the cameras the same entity IDs
+as before. HomeKit pairings are kept. The panel is now at `/xmeye_full_nvr`.
 
 **Options:** which cameras to show, and whether H.265 recordings are transcoded to H.264 for
 playback. Camera names always come from the NVR: rename a camera in the panel's settings
@@ -266,5 +272,5 @@ The integration is free. If it saves you time, you can
 
 ## Third-party code
 
-`custom_components/xmeye/frontend/hls.light.min.js` is [hls.js](https://github.com/video-dev/hls.js)
+`custom_components/xmeye_full_nvr/frontend/hls.light.min.js` is [hls.js](https://github.com/video-dev/hls.js)
 1.5.20, Apache License 2.0 (see `hls.js.LICENSE`).

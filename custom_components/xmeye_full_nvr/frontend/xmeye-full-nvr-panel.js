@@ -404,7 +404,7 @@ class LiveStream {
       if ([...stats.values()].some((s) => s.type === "inbound-rtp" && s.kind === "video" && s.framesDecoded)) return;
       if (this.pc !== pc) return;
       this.hass.connection
-        .sendMessagePromise({ type: "xmeye/keyframe", entry_id: this.cam.entry_id, channel: this.cam.channel, sub: this.sub })
+        .sendMessagePromise({ type: "xmeye_full_nvr/keyframe", entry_id: this.cam.entry_id, channel: this.cam.channel, sub: this.sub })
         .catch(() => {});
     }
   }
@@ -481,7 +481,7 @@ function loadHls(url) {
   return hlsLoader;
 }
 
-let hlsUrl = "/xmeye_static/hls.light.min.js";
+let hlsUrl = "/xmeye_full_nvr_static/hls.light.min.js";
 
 /** H.265 in fMP4 (MSE) or native HLS: then recordings are not transcoded. */
 function canPlayHevc() {
@@ -491,7 +491,7 @@ function canPlayHevc() {
   } catch (err) { /* old browser */ }
   return document.createElement("video").canPlayType(type) === "probably";
 }
-let logoUrl = "/xmeye_static/logo.png";
+let logoUrl = "/xmeye_full_nvr_static/logo.png";
 // standalone app: link to its own settings page, and its text for an empty grid
 let appSettingsUrl = null;
 let emptyText = "No cameras. Add the XMeye Full NVR integration first.";
@@ -568,7 +568,7 @@ class XMeyePanel extends HTMLElement {
   async init() {
     this.shadowRoot.innerHTML = `<style>${css}</style><div class="app"></div>`;
     try {
-      const res = await this.hass.connection.sendMessagePromise({ type: "xmeye/cameras" });
+      const res = await this.hass.connection.sendMessagePromise({ type: "xmeye_full_nvr/cameras" });
       this.cameras = res.cameras;
     } catch (err) {
       this.cameras = [];
@@ -753,7 +753,7 @@ class XMeyePanel extends HTMLElement {
   async refreshEvents() {
     try {
       const res = await this.hass.connection.sendMessagePromise({
-        type: "xmeye/events", hours: 24, limit: 150, ...(this.kind === "all" ? {} : { kind: this.kind }),
+        type: "xmeye_full_nvr/events", hours: 24, limit: 150, ...(this.kind === "all" ? {} : { kind: this.kind }),
       });
       this.events = res.events;
     } catch (err) {
@@ -825,7 +825,7 @@ class XMeyePanel extends HTMLElement {
   }
 
   thumbUrl(entryId, channel, begin) {
-    return `/api/xmeye/thumb/${entryId}/${channel}/${begin.replace(/\D/g, "")}.jpg`;
+    return `/api/xmeye_full_nvr/thumb/${entryId}/${channel}/${begin.replace(/\D/g, "")}.jpg`;
   }
 
   lazyThumbs(root) {
@@ -866,7 +866,7 @@ class XMeyePanel extends HTMLElement {
     this.closeLive();
     history.replaceState(null, "", `${location.pathname}?view=settings${tab === "overview" ? "" : `&tab=${tab}`}`);
     // same cache-busting query as this file
-    const mod = await import(new URL(`./xmeye-settings.js${new URL(import.meta.url).search}`, import.meta.url));
+    const mod = await import(new URL(`./xmeye-full-nvr-settings.js${new URL(import.meta.url).search}`, import.meta.url));
     if (!this.shadowRoot.querySelector("style[data-settings]")) {
       const style = document.createElement("style");
       style.dataset.settings = "";
@@ -896,8 +896,8 @@ class XMeyePanel extends HTMLElement {
     const conn = this.hass.connection;
     try {
       this.nvr = {};
-      for (const id of entries) this.nvr[id] = await conn.sendMessagePromise({ type: "xmeye/nvr", entry_id: id });
-      this.homekit = await conn.sendMessagePromise({ type: "xmeye/homekit" });
+      for (const id of entries) this.nvr[id] = await conn.sendMessagePromise({ type: "xmeye_full_nvr/nvr", entry_id: id });
+      this.homekit = await conn.sendMessagePromise({ type: "xmeye_full_nvr/homekit" });
     } catch (err) {
       app.querySelector(".spane").innerHTML = `<div class="empty err">Could not read the NVR: ${esc(err.message)}</div>`;
       return;
@@ -975,14 +975,14 @@ class XMeyePanel extends HTMLElement {
     const conn = this.hass.connection;
     const reload = async () => {
       try {
-        for (const id of Object.keys(this.nvr)) this.nvr[id] = await conn.sendMessagePromise({ type: "xmeye/nvr", entry_id: id });
+        for (const id of Object.keys(this.nvr)) this.nvr[id] = await conn.sendMessagePromise({ type: "xmeye_full_nvr/nvr", entry_id: id });
       } catch (err) { /* keep old */ }
       this.renderSettings();
     };
     const write = async (tr, field, value) => {
       try {
         await conn.sendMessagePromise({
-          type: "xmeye/settings_set", entry_id: tr.dataset.entry, channel: Number(tr.dataset.ch), [field]: value,
+          type: "xmeye_full_nvr/settings_set", entry_id: tr.dataset.entry, channel: Number(tr.dataset.ch), [field]: value,
         });
       } catch (err) {
         alertBox(root, `Could not change the NVR: ${err.message}`);
@@ -1000,7 +1000,7 @@ class XMeyePanel extends HTMLElement {
     );
     const hkSet = async (msg) => {
       try {
-        this.homekit = await conn.sendMessagePromise({ type: "xmeye/homekit_set", ...msg });
+        this.homekit = await conn.sendMessagePromise({ type: "xmeye_full_nvr/homekit_set", ...msg });
       } catch (err) {
         alertBox(root, `HomeKit: ${err.message}`);
       }
@@ -1023,7 +1023,7 @@ class XMeyePanel extends HTMLElement {
       // pick up a new pairing without a manual refresh
       this.hkTimer = setTimeout(async () => {
         try {
-          this.homekit = await conn.sendMessagePromise({ type: "xmeye/homekit" });
+          this.homekit = await conn.sendMessagePromise({ type: "xmeye_full_nvr/homekit" });
         } catch (err) { /* ignore */ }
         this.renderSettings();
       }, 5000);
@@ -1201,7 +1201,7 @@ class XMeyePanel extends HTMLElement {
     this.date = date;
     try {
       this.day = await this.hass.connection.sendMessagePromise({
-        type: "xmeye/day",
+        type: "xmeye_full_nvr/day",
         entry_id: cam.entry_id,
         channel: cam.channel,
         date,
@@ -1428,7 +1428,7 @@ class XMeyePanel extends HTMLElement {
     let res;
     try {
       res = await this.hass.connection.sendMessagePromise({
-        type: "xmeye/play",
+        type: "xmeye_full_nvr/play",
         entry_id: cam.entry_id,
         channel: cam.channel,
         time: stamp,
@@ -1549,7 +1549,7 @@ class XMeyePanel extends HTMLElement {
     let res;
     try {
       res = await this.hass.connection.sendMessagePromise({
-        type: "xmeye/download",
+        type: "xmeye_full_nvr/download",
         entry_id: cam.entry_id,
         channel: cam.channel,
         begin,
@@ -1602,4 +1602,4 @@ class XMeyePanel extends HTMLElement {
   }
 }
 
-if (!customElements.get("xmeye-panel")) customElements.define("xmeye-panel", XMeyePanel);
+if (!customElements.get("xmeye-full-nvr-panel")) customElements.define("xmeye-full-nvr-panel", XMeyePanel);

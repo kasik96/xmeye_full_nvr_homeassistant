@@ -46,8 +46,8 @@ COOKIE = "xmeye_session"
 PORT_TRIES = 10
 LOOPBACK_NAMES = {"localhost", "127.0.0.1", "::1"}
 # reachable without logging in (the HLS token is its own authorization)
-PUBLIC = ("/login", "/app/app.css", "/panel/logo.png", "/api/ping", "/api/xmeye/hls/")
-COMMANDS_BY_TYPE = {f"xmeye/{c.name}": c for c in COMMANDS}
+PUBLIC = ("/login", "/app/app.css", "/panel/logo.png", "/api/ping", "/api/xmeye_full_nvr/hls/")
+COMMANDS_BY_TYPE = {f"xmeye_full_nvr/{c.name}": c for c in COMMANDS}
 CLOUDFLARE_HEADERS = ("Cf-Connecting-IP", "Cf-Ray", "Cf-Visitor")
 # wrong web passwords per client before it has to wait
 LOGIN_TRIES = 10
@@ -80,9 +80,9 @@ class Server:
         wapp.router.add_post("/logout", self._logout)
         wapp.router.add_get("/api/ping", self._ping)
         wapp.router.add_get("/api/websocket", self._websocket)
-        wapp.router.add_get("/api/xmeye/hls/{token}/{name}", self._hls)
-        wapp.router.add_get("/api/xmeye/download/{token}/{name}", self._download)
-        wapp.router.add_get("/api/xmeye/thumb/{entry_id}/{channel}/{stamp}", self._thumb)
+        wapp.router.add_get("/api/xmeye_full_nvr/hls/{token}/{name}", self._hls)
+        wapp.router.add_get("/api/xmeye_full_nvr/download/{token}/{name}", self._download)
+        wapp.router.add_get("/api/xmeye_full_nvr/thumb/{entry_id}/{channel}/{stamp}", self._thumb)
         wapp.router.add_get("/api/snapshot/{entity_id}", self._snapshot)
         wapp.router.add_get("/api/live/{stream}/{file:.+}", self._live)
         wapp.router.add_static("/panel", self.frontend)

@@ -57,7 +57,7 @@ def services(hass: HomeAssistant) -> Services:
 
 
 def _ws_handler(cmd: Command):
-    @websocket_api.websocket_command({vol.Required("type"): f"xmeye/{cmd.name}", **cmd.schema})
+    @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/{cmd.name}", **cmd.schema})
     @websocket_api.async_response
     async def handle(
         hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
@@ -73,8 +73,8 @@ def _ws_handler(cmd: Command):
 
 
 class ThumbnailView(HomeAssistantView):
-    url = "/api/xmeye/thumb/{entry_id}/{channel}/{stamp}"
-    name = "api:xmeye:thumb"
+    url = "/api/xmeye_full_nvr/thumb/{entry_id}/{channel}/{stamp}"
+    name = "api:xmeye_full_nvr:thumb"
     requires_auth = True
 
     async def get(
@@ -86,8 +86,8 @@ class ThumbnailView(HomeAssistantView):
 class PlaybackView(HomeAssistantView):
     """The random session token is the authorization, see hls_response."""
 
-    url = "/api/xmeye/hls/{token}/{name}"
-    name = "api:xmeye:hls"
+    url = "/api/xmeye_full_nvr/hls/{token}/{name}"
+    name = "api:xmeye_full_nvr:hls"
     requires_auth = False
 
     async def get(self, request: web.Request, token: str, name: str) -> web.StreamResponse:
@@ -96,11 +96,11 @@ class PlaybackView(HomeAssistantView):
 
 
 class DownloadView(HomeAssistantView):
-    """A one-time token from xmeye/download is the authorization: the browser
-    downloads with a plain link, which carries no HA token."""
+    """A one-time token from xmeye_full_nvr/download is the authorization: the
+    browser downloads with a plain link, which carries no HA token."""
 
-    url = "/api/xmeye/download/{token}/{name}"
-    name = "api:xmeye:download"
+    url = "/api/xmeye_full_nvr/download/{token}/{name}"
+    name = "api:xmeye_full_nvr:download"
     requires_auth = False
 
     async def get(self, request: web.Request, token: str, name: str) -> web.StreamResponse:

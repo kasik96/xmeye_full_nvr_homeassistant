@@ -6,7 +6,7 @@ on:
   push:
     paths:
       - "standalone/**"
-      - "custom_components/xmeye/**"
+      - "custom_components/xmeye_full_nvr/**"
       - ".github/workflows/standalone.yml"
   workflow_dispatch:
 
@@ -47,7 +47,7 @@ jobs:
           for i in $(seq 30); do curl -sf http://127.0.0.1:18765/api/ping && break; sleep 2; done
           curl -sf http://127.0.0.1:18765/api/ping
           curl -sf -o /dev/null http://127.0.0.1:18765/setup
-          curl -sf -o /dev/null http://127.0.0.1:18765/panel/xmeye-panel.js
+          curl -sf -o /dev/null http://127.0.0.1:18765/panel/xmeye-full-nvr-panel.js
           # the first start downloads ffmpeg over HTTPS (needs CA certificates in the bundle)
           log="$XMEYE_DATA_DIR/xmeye.log"
           for i in $(seq 60); do

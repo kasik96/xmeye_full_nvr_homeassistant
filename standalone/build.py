@@ -21,7 +21,7 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-SOURCE = ROOT / "custom_components" / "xmeye"
+SOURCE = ROOT / "custom_components" / "xmeye_full_nvr"
 BUILD = HERE / "build"
 DIST = HERE / "dist"
 NAME = "XMeye Full NVR"

@@ -2,7 +2,7 @@
 
 from datetime import timedelta
 
-DOMAIN = "xmeye"
+DOMAIN = "xmeye_full_nvr"
 
 DEFAULT_PORT = 34567
 CONF_RTSP_PORT = "rtsp_port"
@@ -47,4 +47,4 @@ THUMB_CACHE = 800
 THUMB_WIDTH = 480
 THUMB_OFFSET = 2  # s into the event, the first frames are pre-record
 
-PANEL_URL = "/xmeye_static"
+PANEL_URL = f"/{DOMAIN}_static"

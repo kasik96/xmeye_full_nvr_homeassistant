@@ -1,7 +1,7 @@
 """The integration's HA-free modules as the package `xmeye_core`.
 
 The built app bundles a copy of them (see build.py). From a checkout they are
-loaded straight from custom_components/xmeye, without running its
+loaded straight from custom_components/xmeye_full_nvr, without running its
 __init__.py (which needs Home Assistant).
 """
 
@@ -12,7 +12,7 @@ import importlib.util
 import sys
 from pathlib import Path
 
-SOURCE = Path(__file__).resolve().parents[2] / "custom_components" / "xmeye"
+SOURCE = Path(__file__).resolve().parents[2] / "custom_components" / "xmeye_full_nvr"
 
 
 def load() -> Path:

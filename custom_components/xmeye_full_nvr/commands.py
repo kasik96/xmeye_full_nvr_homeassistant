@@ -40,9 +40,9 @@ class Services:
     # camera unique id → entity id the panel streams through
     entity_id: Callable[[str], str | None]
     # URL prefix of the HLS sessions
-    hls_url: str = "/api/xmeye/hls"
+    hls_url: str = "/api/xmeye_full_nvr/hls"
     # URL prefix of the downloads
-    download_url: str = "/api/xmeye/download"
+    download_url: str = "/api/xmeye_full_nvr/download"
     now: Callable[[], datetime] = field(default=datetime.now)
     # the NVR's address or our user's password changed: {"host", "port"} / {"password"}
     credentials_changed: Callable[[str, dict[str, Any]], Awaitable[None]] | None = None

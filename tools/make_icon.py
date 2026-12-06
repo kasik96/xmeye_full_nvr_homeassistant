@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
 S = 2048  # drawn 4x, scaled down for anti-aliasing
-OUT = Path(__file__).resolve().parent.parent / "custom_components/xmeye/brand"
+OUT = Path(__file__).resolve().parent.parent / "custom_components/xmeye_full_nvr/brand"
 
 
 def lerp(a, b, t):

@@ -8,7 +8,7 @@ from homeassistant.components import panel_custom
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import HomeAssistant
 
-from .const import PANEL_URL
+from .const import DOMAIN, PANEL_URL
 
 FRONTEND = Path(__file__).parent / "frontend"
 
@@ -18,15 +18,15 @@ async def async_setup(hass: HomeAssistant) -> None:
         [StaticPathConfig(PANEL_URL, str(FRONTEND), cache_headers=False)]
     )
     version = await hass.async_add_executor_job(
-        lambda: max(int(p.stat().st_mtime) for p in FRONTEND.glob("xmeye-*.js"))
+        lambda: max(int(p.stat().st_mtime) for p in FRONTEND.glob("xmeye-full-nvr-*.js"))
     )
     await panel_custom.async_register_panel(
         hass,
-        frontend_url_path="xmeye",
-        webcomponent_name="xmeye-panel",
+        frontend_url_path=DOMAIN,
+        webcomponent_name="xmeye-full-nvr-panel",
         sidebar_title="XMeye Full NVR",
         sidebar_icon="mdi:cctv",
-        module_url=f"{PANEL_URL}/xmeye-panel.js?v={version}",
+        module_url=f"{PANEL_URL}/xmeye-full-nvr-panel.js?v={version}",
         require_admin=False,
         config={
             "hls": f"{PANEL_URL}/hls.light.min.js",
